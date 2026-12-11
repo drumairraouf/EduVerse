@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="apple-touch-icon" href="app_icon_512.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduVerse LMS - Support</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <aside class="sidebar">
+    <h1>📚 EduVerse</h1>
+    <nav>
+      <a href="index.html"><span>📊 Dashboard</span></a>
+      <a href="classroom.html"><span>🎥 Classroom</span></a>
+      <a href="assessment.html"><span>📝 Assessment</span></a>
+      <a href="library.html"><span>📖 Library</span></a>
+      <a href="support.html"><span>💬 Support</span></a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <h2>Support System</h2>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Submit a Query</h3>
+        <input type="text" id="queryTitle" placeholder="Subject / Title">
+        <select id="queryCategory">
+          <option>Technical Issue</option>
+          <option>Academic Question</option>
+          <option>Account / Login</option>
+          <option>Content Request</option>
+          <option>Other</option>
+        </select>
+        <textarea id="queryBody" rows="5" placeholder="Describe your query in detail..."></textarea>
+        <button class="btn" onclick="submitQuery()">Submit Query</button>
+        <div id="queryMsg" style="margin-top:1rem;"></div>
+      </div>
+
+      <div class="card">
+        <h3>My Tickets</h3>
+        <div id="tickets">
+          <div class="ticket">
+            <strong>#1024 - Login Issue</strong>
+            <p style="font-size:0.85rem; color:var(--text-light);">Status: Resolved • 2 days ago</p>
+          </div>
+          <div class="ticket">
+            <strong>#1025 - Assessment not loading</strong>
+            <p style="font-size:0.85rem; color:var(--text-light);">Status: In Progress • 5 hours ago</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Frequently Asked Questions</h3>
+      <details class="faq-item">
+        <summary>How do I join a live classroom?</summary>
+        <p style="padding:0 1rem 1rem;">Go to Classroom → Start/Join Session. Allow camera & microphone permissions. Teacher will share the room link or code.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How are quizzes generated?</summary>
+        <p style="padding:0 1rem 1rem;">Teachers set criteria (number of questions, topics, difficulty). The system randomly selects from the Question Bank.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I download ebooks?</summary>
+        <p style="padding:0 1rem 1rem;">Yes. Search the library and click View/Download. Uploaded PDFs and free books from Open Library/Archive.org are available.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How to mark attendance?</summary>
+        <p style="padding:0 1rem 1rem;">In the Classroom, click "Mark Attendance". Present/Absent is recorded automatically based on join time (configurable).</p>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3>Live Chat Support (Simulation)</h3>
+      <div id="chatBox" style="height:200px; overflow-y:auto; background:#f8fafc; padding:1rem; border-radius:8px; margin-bottom:0.5rem;">
+        <p><strong>Support:</strong> Hello! How can I help you today?</p>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <input type="text" id="chatInput" placeholder="Type a message..." style="margin:0;">
+        <button class="btn" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    function submitQuery() {
+      const title = document.getElementById('queryTitle').value;
+      const body = document.getElementById('queryBody').value;
+      if (!title || !body) {
+        EduVerse.showToast('Please fill all fields', 'error');
+        return;
+      }
+      const tickets = document.getElementById('tickets');
+      const div = document.createElement('div');
+      div.className = 'ticket';
+      div.innerHTML = `<strong>#${Math.floor(Math.random()*9000+1000)} - ${title}</strong>
+        <p style="font-size:0.85rem; color:var(--text-light);">Status: Open • Just now</p>`;
+      tickets.prepend(div);
+      document.getElementById('queryMsg').innerHTML = '✅ Query submitted! Ticket created. Support team will respond shortly.';
+      EduVerse.showToast('Query submitted successfully');
+      document.getElementById('queryTitle').value = '';
+      document.getElementById('queryBody').value = '';
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      const box = document.getElementById('chatBox');
+      box.innerHTML += `<p><strong>You:</strong> ${msg}</p>`;
+      input.value = '';
+      setTimeout(() => {
+        box.innerHTML += `<p><strong>Support:</strong> Thanks for your message. A specialist will assist you shortly. In the meantime, check the FAQ.</p>`;
+        box.scrollTop = box.scrollHeight;
+      }, 800);
+      box.scrollTop = box.scrollHeight;
+    }
+  </script>
+</body>
+</html>

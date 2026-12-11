@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="apple-touch-icon" href="app_icon_512.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduVerse LMS - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <aside class="sidebar">
+    <h1>📚 EduVerse</h1>
+    <nav>
+      <a href="index.html"><span>📊 Dashboard</span></a>
+      <a href="classroom.html"><span>🎥 Classroom</span></a>
+      <a href="assessment.html"><span>📝 Assessment</span></a>
+      <a href="library.html"><span>📖 Library</span></a>
+      <a href="support.html"><span>💬 Support</span></a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <h2>Dashboard Overview</h2>
+      <div class="user-info">
+        <div class="avatar">T</div>
+        <div>
+          <strong>Teacher Admin</strong><br>
+          <small style="color: var(--text-light);">Online</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total Students</h3>
+        <div class="value">1,245</div>
+        <div class="change">↑ 12% this month</div>
+      </div>
+      <div class="stat-card">
+        <h3>Active Courses</h3>
+        <div class="value">32</div>
+        <div class="change">↑ 3 new</div>
+      </div>
+      <div class="stat-card">
+        <h3>Assessments Taken</h3>
+        <div class="value">156</div>
+        <div class="change">↑ 28 today</div>
+      </div>
+      <div class="stat-card">
+        <h3>Library Books</h3>
+        <div class="value">890</div>
+        <div class="change">+45 this week</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Enrollment Trends</h3>
+        <canvas id="enrollmentChart" height="200"></canvas>
+      </div>
+      <div class="card">
+        <h3>Performance Overview</h3>
+        <canvas id="performanceChart" height="200"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Recent Activity</h3>
+      <table style="width:100%; border-collapse: collapse; margin-top:1rem;">
+        <thead>
+          <tr style="text-align:left; border-bottom:1px solid var(--border);">
+            <th style="padding:0.75rem 0;">Activity</th>
+            <th>User</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding:0.75rem 0;">Completed Assessment: Physics Quiz</td><td>Ali Khan</td><td>2 min ago</td></tr>
+          <tr><td style="padding:0.75rem 0;">Joined Classroom: Mathematics</td><td>Sara Ahmed</td><td>15 min ago</td></tr>
+          <tr><td style="padding:0.75rem 0;">Downloaded: Advanced Calculus PDF</td><td>John Doe</td><td>1 hour ago</td></tr>
+          <tr><td style="padding:0.75rem 0;">Submitted Query: Login Issue</td><td>Fatima Noor</td><td>3 hours ago</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    // Charts
+    const enrollCtx = document.getElementById('enrollmentChart').getContext('2d');
+    new Chart(enrollCtx, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+          label: 'New Enrollments',
+          data: [120, 190, 150, 220, 280, 310],
+          borderColor: '#2563eb',
+          tension: 0.3,
+          fill: true,
+          backgroundColor: 'rgba(37,99,235,0.1)'
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    const perfCtx = document.getElementById('performanceChart').getContext('2d');
+    new Chart(perfCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Excellent', 'Good', 'Average', 'Needs Improvement'],
+        datasets: [{
+          data: [35, 40, 18, 7],
+          backgroundColor: ['#10b981', '#2563eb', '#f59e0b', '#ef4444']
+        }]
+      },
+      options: { responsive: true }
+    });
+  </script>
+</body>
+</html>

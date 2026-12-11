@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="apple-touch-icon" href="app_icon_512.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduVerse LMS - Online Library</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <aside class="sidebar">
+    <h1>📚 EduVerse</h1>
+    <nav>
+      <a href="index.html"><span>📊 Dashboard</span></a>
+      <a href="classroom.html"><span>🎥 Classroom</span></a>
+      <a href="assessment.html"><span>📝 Assessment</span></a>
+      <a href="library.html"><span>📖 Library</span></a>
+      <a href="support.html"><span>💬 Support</span></a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <h2>Online Library</h2>
+      <button class="btn" onclick="document.getElementById('uploadModal').style.display='flex'">+ Upload Book</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; gap:1rem; margin-bottom:1.5rem; flex-wrap:wrap;">
+        <input type="text" id="searchInput" placeholder="Search by title, author, topic..." style="flex:1; min-width:200px;">
+        <select id="category">
+          <option value="">All Disciplines</option>
+          <option>Mathematics</option>
+          <option>Science</option>
+          <option>Literature</option>
+          <option>History</option>
+          <option>Computer Science</option>
+        </select>
+        <button class="btn" onclick="searchBooks()">Search</button>
+      </div>
+      <p style="font-size:0.85rem; color:var(--text-light); margin-bottom:1rem;">
+        Connected to Open Library / Internet Archive & Google Books (add API key for full integration). Free ebooks searchable.
+      </p>
+      <div id="bookResults" class="book-grid"></div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; z-index:200;">
+      <div class="card" style="width:90%; max-width:500px;">
+        <h3>Upload eBook</h3>
+        <input type="text" placeholder="Book Title">
+        <input type="text" placeholder="Author">
+        <select>
+          <option>Mathematics</option>
+          <option>Science</option>
+          <option>Literature</option>
+          <option>Other</option>
+        </select>
+        <input type="file" accept=".pdf,.epub,.docx">
+        <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+          <button class="btn" onclick="EduVerse.showToast('Book uploaded (demo)'); document.getElementById('uploadModal').style.display='none';">Upload</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('uploadModal').style.display='none';">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const sampleBooks = [
+      { title: 'Introduction to Algorithms', author: 'Cormen et al.', cover: 'https://covers.openlibrary.org/b/id/8231856-M.jpg', topic: 'Computer Science' },
+      { title: 'A Brief History of Time', author: 'Stephen Hawking', cover: 'https://covers.openlibrary.org/b/id/240726-M.jpg', topic: 'Science' },
+      { title: 'Pride and Prejudice', author: 'Jane Austen', cover: 'https://covers.openlibrary.org/b/id/8231996-M.jpg', topic: 'Literature' },
+      { title: 'Calculus Made Easy', author: 'Silvanus Thompson', cover: 'https://covers.openlibrary.org/b/id/6979861-M.jpg', topic: 'Mathematics' }
+    ];
+
+    function renderBooks(books) {
+      const container = document.getElementById('bookResults');
+      if (!books.length) {
+        container.innerHTML = '<p>No books found. Try another search.</p>';
+        return;
+      }
+      container.innerHTML = books.map(b => `
+        <div class="book-card">
+          <img src="${b.cover || 'https://via.placeholder.com/180x220?text=No+Cover'}" alt="${b.title}" onerror="this.src='https://via.placeholder.com/180x220?text=Cover'">
+          <div class="info">
+            <h4>${b.title}</h4>
+            <p>${b.author || 'Unknown'}</p>
+            <p style="font-size:0.75rem; color:#2563eb;">${b.topic || ''}</p>
+            <button class="btn" style="width:100%; margin-top:0.5rem; padding:0.4rem;" onclick="EduVerse.showToast('Opening book...')">View / Download</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function searchBooks() {
+      const query = document.getElementById('searchInput').value.trim();
+      const cat = document.getElementById('category').value;
+      if (!query) {
+        renderBooks(sampleBooks);
+        return;
+      }
+      EduVerse.showToast('Searching Open Library...');
+      try {
+        const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=12&fields=title,author_name,cover_i,first_publish_year`);
+        const data = await res.json();
+        const books = (data.docs || []).map(d => ({
+          title: d.title,
+          author: (d.author_name || []).join(', '),
+          cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : null,
+          topic: cat || 'General'
+        }));
+        renderBooks(books);
+      } catch (e) {
+        EduVerse.showToast('Search failed. Showing samples.', 'error');
+        renderBooks(sampleBooks);
+      }
+    }
+
+    // Initial load
+    renderBooks(sampleBooks);
+    document.getElementById('searchInput').addEventListener('keypress', e => { if (e.key === 'Enter') searchBooks(); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="apple-touch-icon" href="app_icon_512.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduVerse LMS - Digital Classroom</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <aside class="sidebar">
+    <h1>📚 EduVerse</h1>
+    <nav>
+      <a href="index.html"><span>📊 Dashboard</span></a>
+      <a href="classroom.html"><span>🎥 Classroom</span></a>
+      <a href="assessment.html"><span>📝 Assessment</span></a>
+      <a href="library.html"><span>📖 Library</span></a>
+      <a href="support.html"><span>💬 Support</span></a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <h2>Digital Online Classroom</h2>
+      <div>
+        <button class="btn" id="startSession">Start / Join Session</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h3>Live Session: Mathematics 101</h3>
+        <span id="status" style="color:var(--secondary); font-weight:600;">● Ready</span>
+      </div>
+
+      <div class="video-grid">
+        <div class="video-box">
+          <video id="localVideo" autoplay muted playsinline></video>
+          <div style="position:absolute; bottom:8px; left:8px; background:rgba(0,0,0,0.6); color:white; padding:4px 8px; border-radius:4px; font-size:0.8rem;">You (Teacher)</div>
+        </div>
+        <div class="video-box" style="background:#1e293b; display:flex; align-items:center; justify-content:center; color:#94a3b8;">
+          Student 1 (Waiting)
+        </div>
+        <div class="video-box" style="background:#1e293b; display:flex; align-items:center; justify-content:center; color:#94a3b8;">
+          Student 2 (Waiting)
+        </div>
+        <div class="video-box" style="background:#1e293b; display:flex; align-items:center; justify-content:center; color:#94a3b8;">
+          Screen Share Area
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="toggleCam">📷 Camera</button>
+        <button class="btn" id="toggleMic">🎤 Mic</button>
+        <button class="btn btn-success" id="shareScreen">🖥️ Share Screen</button>
+        <button class="btn" id="toggleBoard">✏️ Whiteboard</button>
+        <button class="btn btn-secondary" id="markAttendance">📋 Mark Attendance</button>
+      </div>
+
+      <div id="whiteboardSection" style="display:none; margin-top:1rem;">
+        <h4>Collaborative Whiteboard</h4>
+        <div class="controls" style="margin:0.5rem 0;">
+          <button class="btn btn-secondary" onclick="setTool('pen')">Pen</button>
+          <button class="btn btn-secondary" onclick="setTool('eraser')">Eraser</button>
+          <input type="color" id="colorPicker" value="#2563eb" style="width:50px; height:36px; padding:0;">
+          <button class="btn btn-danger" onclick="clearBoard()">Clear</button>
+        </div>
+        <canvas id="whiteboard" class="whiteboard-container" width="800" height="450" style="width:100%; max-width:800px;"></canvas>
+      </div>
+
+      <div id="attendancePanel" style="display:none; margin-top:1.5rem;">
+        <h4>Attendance</h4>
+        <ul id="attendanceList" style="list-style:none; margin-top:0.5rem;"></ul>
+        <button class="btn btn-success" style="margin-top:1rem;">Save Attendance</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    let localStream = null;
+    let drawing = false;
+    let tool = 'pen';
+    const canvas = document.getElementById('whiteboard');
+    const ctx = canvas.getContext('2d');
+
+    document.getElementById('startSession').onclick = async () => {
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        document.getElementById('localVideo').srcObject = localStream;
+        document.getElementById('status').textContent = '● Live';
+        document.getElementById('status').style.color = '#10b981';
+        EduVerse.showToast('Session started! Camera & mic active.');
+      } catch (err) {
+        EduVerse.showToast('Camera access denied. Please allow permissions.', 'error');
+      }
+    };
+
+    document.getElementById('shareScreen').onclick = async () => {
+      try {
+        const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        const video = document.querySelectorAll('.video-box')[3];
+        video.innerHTML = '<video autoplay playsinline style="width:100%;height:100%;object-fit:contain;"></video>';
+        video.querySelector('video').srcObject = screenStream;
+        EduVerse.showToast('Screen sharing started');
+        screenStream.getVideoTracks()[0].onended = () => {
+          video.innerHTML = 'Screen Share Area';
+        };
+      } catch (e) {
+        EduVerse.showToast('Screen share cancelled', 'error');
+      }
+    };
+
+    document.getElementById('toggleBoard').onclick = () => {
+      const sec = document.getElementById('whiteboardSection');
+      sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
+    };
+
+    document.getElementById('markAttendance').onclick = () => {
+      const panel = document.getElementById('attendancePanel');
+      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+      const list = document.getElementById('attendanceList');
+      list.innerHTML = EduVerse.mockData.attendance.map(s => 
+        `<li style="padding:0.5rem 0; border-bottom:1px solid #eee; display:flex; justify-content:space-between;">
+          <span>${s.name}</span>
+          <span style="color:${s.status==='Present'?'#10b981':'#ef4444'}">${s.status} ${s.time}</span>
+        </li>`
+      ).join('');
+    };
+
+    // Whiteboard drawing
+    function setTool(t) { tool = t; }
+    function clearBoard() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+    canvas.onmousedown = (e) => { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
+    canvas.onmousemove = (e) => {
+      if (!drawing) return;
+      ctx.lineWidth = tool === 'eraser' ? 20 : 3;
+      ctx.strokeStyle = tool === 'eraser' ? '#ffffff' : document.getElementById('colorPicker').value;
+      ctx.lineTo(e.offsetX, e.offsetY);
+      ctx.stroke();
+    };
+    canvas.onmouseup = () => drawing = false;
+    canvas.onmouseleave = () => drawing = false;
+  </script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="apple-touch-icon" href="app_icon_512.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduVerse LMS - Assessment</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <aside class="sidebar">
+    <h1>📚 EduVerse</h1>
+    <nav>
+      <a href="index.html"><span>📊 Dashboard</span></a>
+      <a href="classroom.html"><span>🎥 Classroom</span></a>
+      <a href="assessment.html"><span>📝 Assessment</span></a>
+      <a href="library.html"><span>📖 Library</span></a>
+      <a href="support.html"><span>💬 Support</span></a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <h2>Assessment Space</h2>
+      <div>
+        <button class="btn" onclick="showTab('quiz')">Take Quiz</button>
+        <button class="btn btn-secondary" onclick="showTab('bank')">Question Bank</button>
+      </div>
+    </div>
+
+    <!-- Quiz Tab -->
+    <div id="quizTab" class="card">
+      <h3>Mathematics Quiz (Auto-generated from Bank)</h3>
+      <p style="color:var(--text-light); margin-bottom:1rem;">5 questions • Time: 15 min • Criteria: Algebra & Geometry</p>
+      <div id="questions"></div>
+      <button class="btn btn-success" onclick="submitQuiz()">Submit Assessment</button>
+      <div id="result" style="margin-top:1rem; font-weight:600;"></div>
+    </div>
+
+    <!-- Bank Tab -->
+    <div id="bankTab" class="card" style="display:none;">
+      <h3>Question Bank Management</h3>
+      <p>Teachers can add, categorize, and set criteria. System randomly selects based on topic, difficulty, and count.</p>
+      <div style="margin:1rem 0;">
+        <input type="text" id="newQ" placeholder="New question text">
+        <select id="qType">
+          <option value="mcq">MCQ</option>
+          <option value="open">Open Ended</option>
+        </select>
+        <input type="text" id="qTopic" placeholder="Topic (e.g. Algebra)">
+        <button class="btn" onclick="addQuestion()">Add to Bank</button>
+      </div>
+      <div id="bankList"></div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const questionBank = [
+      { id:1, type:'mcq', topic:'Algebra', q:'What is 2x + 3 = 7?', options:['x=2','x=1','x=3','x=4'], correct:0 },
+      { id:2, type:'mcq', topic:'Geometry', q:'Sum of angles in a triangle?', options:['90°','180°','360°','270°'], correct:1 },
+      { id:3, type:'open', topic:'Algebra', q:'Explain the quadratic formula and when to use it.' },
+      { id:4, type:'mcq', topic:'Algebra', q:'Factorize x² - 5x + 6', options:['(x-2)(x-3)','(x-1)(x-6)','(x+2)(x+3)','(x-6)(x+1)'], correct:0 },
+      { id:5, type:'open', topic:'Geometry', q:'Describe the properties of a parallelogram.' }
+    ];
+
+    function showTab(tab) {
+      document.getElementById('quizTab').style.display = tab === 'quiz' ? 'block' : 'none';
+      document.getElementById('bankTab').style.display = tab === 'bank' ? 'block' : 'none';
+      if (tab === 'quiz') generateQuiz();
+      if (tab === 'bank') renderBank();
+    }
+
+    function generateQuiz() {
+      // Simulate teacher criteria: pick 3 MCQ + 2 open from bank
+      const selected = [...questionBank].sort(() => 0.5 - Math.random()).slice(0, 5);
+      const container = document.getElementById('questions');
+      container.innerHTML = selected.map((q, i) => {
+        if (q.type === 'mcq') {
+          return `<div class="question">
+            <strong>Q${i+1}. ${q.q}</strong>
+            ${q.options.map((opt, j) => `<label class="option"><input type="radio" name="q${i}" value="${j}"> ${opt}</label>`).join('')}
+          </div>`;
+        } else {
+          return `<div class="question">
+            <strong>Q${i+1}. ${q.q}</strong>
+            <textarea rows="4" placeholder="Write your answer..."></textarea>
+          </div>`;
+        }
+      }).join('');
+    }
+
+    function submitQuiz() {
+      document.getElementById('result').innerHTML = '✅ Assessment submitted! Score will be calculated by system (MCQ auto-graded, open-ended reviewed by teacher).';
+      EduVerse.showToast('Assessment submitted successfully');
+    }
+
+    function renderBank() {
+      document.getElementById('bankList').innerHTML = questionBank.map(q => 
+        `<div style="padding:0.75rem; border-bottom:1px solid #eee;">
+          <strong>[${q.type.toUpperCase()}]</strong> ${q.q} <small style="color:#64748b;">(${q.topic})</small>
+        </div>`
+      ).join('');
+    }
+
+    function addQuestion() {
+      const q = document.getElementById('newQ').value;
+      const type = document.getElementById('qType').value;
+      const topic = document.getElementById('qTopic').value || 'General';
+      if (!q) return;
+      questionBank.push({ id: Date.now(), type, topic, q, options: type==='mcq'?['A','B','C','D']:[], correct:0 });
+      EduVerse.showToast('Question added to bank');
+      document.getElementById('newQ').value = '';
+      renderBank();
+    }
+
+    generateQuiz();
+  </script>
+</body>
+</html>
